@@ -1352,8 +1352,12 @@
         }
       }
 
-      form.addEventListener("submit", async (event) => {
+      // Run from the button's click, not "submit": a sandboxed host frame without allow-forms swallows
+      // submit silently (issue #1: Backup did nothing, no dialog). preventDefault on click also cancels the submit.
+      form.addEventListener("submit", (event) => event.preventDefault());
+      startBtn.addEventListener("click", async (event) => {
         event.preventDefault();
+        if (!form.reportValidity()) return;
         try {
           await (mode === "backup" ? runBackup() : runRestore());
         } catch (error) {
