@@ -1354,16 +1354,19 @@
 
       // Run from the button's click, not "submit": a sandboxed host frame without allow-forms swallows
       // submit silently (issue #1: Backup did nothing, no dialog). preventDefault on click also cancels the submit.
+      let runBusy = false;
       form.addEventListener("submit", (event) => event.preventDefault());
       startBtn.addEventListener("click", async (event) => {
         event.preventDefault();
-        if (!form.reportValidity()) return;
+        if (runBusy || !form.reportValidity()) return; // runBusy: the save dialog opens before setRunning(true)
+        runBusy = true;
         try {
           await (mode === "backup" ? runBackup() : runRestore());
         } catch (error) {
           setPill("failed", cancelled ? t("cancelled") : t("failed"));
           setMsg(error.message, "bad");
         } finally {
+          runBusy = false;
           setRunning(false);
         }
       });
